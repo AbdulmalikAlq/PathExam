@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechPath — Discover Your Tech Career</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    /* ═══════════════════════════════════════════════
+       DESIGN TOKENS
+    ═══════════════════════════════════════════════ */
+    :root {
+      --bg:        #09090f;
+      --surface:   #111120;
+      --surface2:  #181830;
+      --border:    rgba(255,255,255,0.07);
+      --text:      #f0f0fa;
+      --muted:     #8888aa;
+      --accent:    #6c63ff;
+      --accent2:   #a78bfa;
+      --accent3:   #38bdf8;
+      --glow:      rgba(108,99,255,0.25);
+
+      --cyber:     #00e5ff;
+      --cyber-bg:  rgba(0,229,255,0.08);
+      --data:      #a78bfa;
+      --data-bg:   rgba(167,139,250,0.08);
+      --uiux:      #fb7185;
+      --uiux-bg:   rgba(251,113,133,0.08);
+      --swe:       #34d399;
+      --swe-bg:    rgba(52,211,153,0.08);
+
+      --radius-sm: 12px;
+      --radius:    20px;
+      --radius-lg: 28px;
+      --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
+
+      --font-head: 'cairo', sans-serif;
+      --font-body: 'sans-serif', sans-serif;
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════════
+       NOISE TEXTURE OVERLAY
+    ═══════════════════════════════════════════════ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ═══════════════════════════════════════════════
+       AMBIENT GLOW BLOBS
+    ═══════════════════════════════════════════════ */
+    .blob-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      animation: blobDrift 12s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 500px; height: 500px; background: var(--accent); top: -100px; left: -150px; animation-delay: 0s; }
+    .blob-2 { width: 400px; height: 400px; background: var(--accent3); bottom: -80px; right: -100px; animation-delay: -4s; }
+    .blob-3 { width: 300px; height: 300px; background: #fb7185; top: 40%; left: 60%; animation-delay: -8s; }
+
+    @keyframes blobDrift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       APP WRAPPER
+    ═══════════════════════════════════════════════ */
+    #app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SCREENS
+    ═══════════════════════════════════════════════ */
+    .screen {
+      width: 100%;
+      max-width: 540px;
+      display: none;
+      flex-direction: column;
+      gap: 24px;
+      animation: screenIn 0.5s cubic-bezier(0.4,0,0.2,1) both;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       CARDS
+    ═══════════════════════════════════════════════ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.035) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* ═══════════════════════════════════════════════
+       LOGO / BRAND
+    ═══════════════════════════════════════════════ */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .brand-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ═══════════════════════════════════════════════
+       LANDING SCREEN
+    ═══════════════════════════════════════════════ */
+    .landing-hero {
+      text-align: center;
+      padding: 12px 0 8px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(108,99,255,0.12);
+      border: 1px solid rgba(108,99,255,0.25);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent2);
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .hero-eyebrow i { font-size: 10px; }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(28px, 7vw, 42px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -1.5px;
+      margin-bottom: 16px;
+    }
+    .hero-title .gradient-word {
+      background: linear-gradient(90deg, var(--accent2), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-subtitle {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 380px;
+      margin: 0 auto 28px;
+    }
+
+    /* Stats row */
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+    .stat {
+      flex: 1;
+      padding: 14px 12px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-value {
+      font-family: var(--font-head);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    /* Feature pills */
+    .feature-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+    .feature-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 7px 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .feature-pill i { color: var(--accent2); font-size: 11px; }
+
+    /* ═══════════════════════════════════════════════
+       BUTTONS
+    ═══════════════════════════════════════════════ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 28px;
+      border-radius: var(--radius);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+      text-decoration: none;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.2s;
+    }
+    .btn:active::after { background: rgba(255,255,255,0.06); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 50%, var(--accent3) 100%);
+      background-size: 200% 200%;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 0 0 0 var(--glow), 0 4px 20px rgba(108,99,255,0.35);
+      animation: gradientShift 4s ease infinite;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 4px var(--glow), 0 8px 30px rgba(108,99,255,0.45);
+    }
+    @keyframes gradientShift {
+      0%,100% { background-position: 0% 50%; }
+      50%      { background-position: 100% 50%; }
+    }
+
+    .btn-secondary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+      padding: 12px 20px;
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.15); color: var(--text); }
+
+    .btn-cta {
+      background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 17px;
+      padding: 18px 32px;
+      box-shadow: 0 4px 24px rgba(245,158,11,0.3);
+      border-radius: var(--radius);
+    }
+    .btn-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(245,158,11,0.45);
+    }
+
+    /* ═══════════════════════════════════════════════
+       QUIZ SCREEN
+    ═══════════════════════════════════════════════ */
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .quiz-counter {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .quiz-counter span { color: var(--text); font-size: 15px; }
+
+    /* Progress bar */
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent3));
+      border-radius: 100px;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* Question card */
+    .question-card {
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .question-tag {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent2);
+    }
+    .question-text {
+      font-family: var(--font-head);
+      font-size: clamp(18px, 5vw, 24px);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.5px;
+    }
+
+    /* Likert scale */
+    .likert-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .likert-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .likert-options {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .likert-btn {
+      flex: 1;
+      max-width: 72px;
+      aspect-ratio: 1;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .likert-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(108,99,255,0.1);
+      transform: scale(1.05);
+    }
+    .likert-btn.selected {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(108,99,255,0.25), rgba(56,189,248,0.15));
+      color: var(--text);
+      box-shadow: 0 0 20px rgba(108,99,255,0.2);
+      transform: scale(1.08);
+    }
+    .likert-btn.selected::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(56,189,248,0.1));
+    }
+
+    /* Emoji hint */
+    .likert-emojis {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 6px;
+      font-size: 14px;
+      opacity: 0.6;
+    }
+
+    /* Nav buttons */
+    .quiz-nav {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Question transition */
+    .question-slide-out {
+      animation: slideOut 0.3s cubic-bezier(0.4,0,1,1) forwards;
+    }
+    .question-slide-in {
+      animation: slideIn 0.35s cubic-bezier(0,0,0.2,1) forwards;
+    }
+    @keyframes slideOut {
+      to { opacity: 0; transform: translateX(-30px); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(30px); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       PROCESSING SCREEN
+    ═══════════════════════════════════════════════ */
+    .processing-card {
+      text-align: center;
+      padding: 60px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .orbit-loader {
+      position: relative;
+      width: 80px;
+      height: 80px;
+    }
+    .orbit-loader .core {
+      position: absolute;
+      inset: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      border-radius: 50%;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    .orbit-loader .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--accent2);
+      animation: spin 1.2s linear infinite;
+    }
+    .orbit-loader .ring2 {
+      inset: 8px;
+      border-top-color: var(--accent3);
+      animation: spin 1.8s linear infinite reverse;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse {
+      0%,100% { transform: scale(0.9); opacity: 0.8; }
+      50%      { transform: scale(1.1); opacity: 1; }
+    }
+
+    .processing-title {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .processing-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 280px;
+    }
+    .proc-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: all 0.4s ease;
+    }
+    .proc-step.visible { opacity: 1; transform: translateX(0); }
+    .proc-step .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      flex-shrink: 0;
+      animation: blinkDot 1s ease-in-out infinite;
+    }
+    @keyframes blinkDot {
+      0%,100% { opacity: 0.3; } 50% { opacity: 1; }
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESULTS SCREEN
+    ═══════════════════════════════════════════════ */
+    .result-hero {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+    .result-match-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .result-path-name {
+      font-family: var(--font-head);
+      font-size: clamp(26px, 8vw, 38px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .result-icon-ring {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      margin: 0 auto 16px;
+      position: relative;
+    }
+    .result-icon-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: conic-gradient(var(--path-color) 0% 75%, transparent 75%);
+      animation: spin 3s linear infinite;
+      opacity: 0.6;
+    }
+    .result-icon-ring::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      background: var(--bg);
+    }
+    .result-icon-inner {
+      position: relative;
+      z-index: 1;
+      width: 70px; height: 70px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+    }
+
+    .match-score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .match-score-badge strong {
+      font-family: var(--font-head);
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .result-description {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* Traits */
+    .traits-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .trait-tag {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* Runner-up paths */
+    .runners-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .runners-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .runner-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      transition: var(--transition);
+    }
+    .runner-card:hover { border-color: rgba(255,255,255,0.12); }
+    .runner-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .runner-info { flex: 1; }
+    .runner-name {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .runner-score-text { font-size: 12px; color: var(--muted); }
+    .runner-bar-track {
+      width: 70px;
+      height: 5px;
+      background: var(--surface);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .runner-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ═══════════════════════════════════════════════
+       CTA / UPSELL SECTION
+    ═══════════════════════════════════════════════ */
+    .cta-card {
+      background: linear-gradient(135deg, #1a1040 0%, #0d1a2e 100%);
+      border: 1px solid rgba(108,99,255,0.3);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-card::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(108,99,255,0.3), transparent 70%);
+      pointer-events: none;
+    }
+    .cta-card::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; left: -40px;
+      width: 150px; height: 150px;
+      background: radial-gradient(circle, rgba(56,189,248,0.2), transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245,158,11,0.15);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 100px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #fbbf24;
+      margin-bottom: 14px;
+    }
+
+    .cta-title {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .cta-desc {
+      font-size: 14px;
+      color: #94a3b8;
+      line-height: 1.65;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-perks {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 22px;
+      position: relative;
+      z-index: 1;
+    }
+    .cta-perk {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+    .cta-perk i {
+      color: #34d399;
+      font-size: 12px;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .cta-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .price-main {
+      font-family: var(--font-head);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .price-currency { font-size: 18px; font-weight: 600; color: var(--muted); }
+    .price-old {
+      font-size: 16px;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .price-saving {
+      background: rgba(52,211,153,0.15);
+      border: 1px solid rgba(52,211,153,0.25);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #34d399;
+    }
+
+    .cta-guarantee {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .cta-guarantee i { margin-right: 4px; color: #94a3b8; }
+
+    /* ═══════════════════════════════════════════════
+       RETAKE ROW
+    ═══════════════════════════════════════════════ */
+    .retake-row {
+      text-align: center;
+    }
+    .retake-row p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       CONFETTI CANVAS
+    ═══════════════════════════════════════════════ */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ═══════════════════════════════════════════════
+       UTILITY
+    ═══════════════════════════════════════════════ */
+    .text-center { text-align: center; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    /* ═══════════════════════════════════════════════
+       RESPONSIVE TWEAKS
+    ═══════════════════════════════════════════════ */
+    @media (max-width: 400px) {
+      .card { padding: 24px 18px; }
+      .likert-btn { font-size: 13px; }
+      .cta-card { padding: 22px 18px; }
+    }
+    @media (min-width: 600px) {
+      #app { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob-container" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div id="app">
+
+    <!-- ══════════════════════ LANDING ══════════════════════ -->
+    <section id="screen-landing" class="screen active" role="main" aria-label="Welcome">
+      <div class="card">
+        <div class="brand">
+          <div class="brand-icon"><i class="fa-solid fa-route"></i></div>
+          <span class="brand-name">TechPath</span>
+        </div>
+
+        <div class="landing-hero">
+          <div class="hero-eyebrow">
+            <i class="fa-solid fa-bolt"></i>
+            Free · 2 Minutes · Instant Results
+          </div>
+
+          <h1 class="hero-title">
+            Stop guessing your<br/>
+            <span class="gradient-word">tech career.</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Answer a few behavioral questions and we'll pinpoint the exact tech specialization that matches how your mind works.
+          </p>
+
+          <div class="stats-row" aria-label="Social proof">
+            <div class="stat">
+              <div class="stat-value">12K+</div>
+              <div class="stat-label">Students</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">94%</div>
+              <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">2 min</div>
+              <div class="stat-label">Duration</div>
+            </div>
+          </div>
+
+          <div class="feature-list" aria-label="Features">
+            <div class="feature-pill"><i class="fa-solid fa-check"></i> Completely Free</div>
+            <div class="feature-pill"><i class="fa-solid fa-check"></i> No Sign-up Required</div>
+            <div class="feature-pill"><i class="fa-solid fa-check"></i> Science-based</div>
+          </div>
+
+          <button class="btn btn-primary" id="btn-start" onclick="startQuiz()">
+            <i class="fa-solid fa-play"></i>
+            Start the Assessment
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ QUIZ ══════════════════════ -->
+    <section id="screen-quiz" class="screen" aria-label="Quiz">
+      <div class="quiz-header">
+        <div class="quiz-counter">Q <span id="q-current">1</span>/<span id="q-total">10</span></div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="card question-card" id="question-card">
+        <div class="question-tag" id="q-tag">Behavioral</div>
+        <h2 class="question-text" id="q-text">Loading...</h2>
+
+        <div class="likert-wrapper">
+          <div class="likert-labels">
+            <span>Strongly Disagree</span>
+            <span>Strongly Agree</span>
+          </div>
+          <div class="likert-options" id="likert-options" role="group" aria-label="Answer scale">
+            <!-- rendered by JS -->
+          </div>
+          <div class="likert-emojis">
+            <span>😟</span><span>🤔</span><span>😐</span><span>🙂</span><span>🤩</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-nav">
+        <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()" style="max-width: 100px;">
+          <i class="fa-solid fa-arrow-left"></i> Back
+        </button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()" disabled>
+          Next <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ PROCESSING ══════════════════════ -->
+    <section id="screen-processing" class="screen" aria-label="Analyzing">
+      <div class="card processing-card">
+        <div class="orbit-loader" aria-hidden="true">
+          <div class="ring"></div>
+          <div class="ring ring2"></div>
+          <div class="core"></div>
+        </div>
+
+        <div class="processing-title">Analyzing your tech persona...</div>
+
+        <div class="processing-steps" id="proc-steps" aria-live="polite">
+          <div class="proc-step" id="step-1"><div class="dot"></div>Mapping your behavioral patterns</div>
+          <div class="proc-step" id="step-2"><div class="dot"></div>Scoring against 8 career profiles</div>
+          <div class="proc-step" id="step-3"><div class="dot"></div>Finding your top match</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ RESULTS ══════════════════════ -->
+    <section id="screen-results" class="screen" aria-label="Your results">
+      <!-- Primary result -->
+      <div class="card">
+        <div class="result-hero">
+          <p class="result-match-label">🎯 Your Perfect Match</p>
+
+          <div class="result-icon-ring" id="result-icon-ring" style="--path-color: #6c63ff;">
+            <div class="result-icon-inner" id="result-icon-inner">
+              <span id="result-emoji">🔒</span>
+            </div>
+          </div>
+
+          <h2 class="result-path-name" id="result-path-name">Cybersecurity</h2>
+
+          <div class="match-score-badge">
+            <i class="fa-solid fa-chart-line" style="color: var(--accent2)"></i>
+            Match Score: <strong id="result-score">92%</strong>
+          </div>
+
+          <p class="result-description" id="result-description">
+            Description here.
+          </p>
+
+          <div class="traits-grid" id="result-traits"></div>
+        </div>
+      </div>
+
+      <!-- Runner-ups -->
+      <div class="card" id="runner-up-card">
+        <p class="runners-label">Also strong fits for you</p>
+        <div class="runners-grid" id="runners-grid"></div>
+      </div>
+
+      <!-- CTA / Purchase -->
+      <div class="cta-card" id="cta-card">
+        <div class="cta-badge"><i class="fa-solid fa-crown"></i> Premium Roadmap</div>
+        <h3 class="cta-title" id="cta-title">Your Complete Cybersecurity Toolkit</h3>
+        <p class="cta-desc">
+          You've identified your path. Now get the exact blueprint used by professionals — built for Saudi Arabia's tech market.
+        </p>
+
+        <div class="cta-perks">
+          <div class="cta-perk"><i class="fa-solid fa-check-circle"></i><span>Structured 12-month Notion roadmap with weekly milestones</span></div>
+          <div class="cta-perk"><i class="fa-solid fa-check-circle"></i><span>Top-rated Arabic & English courses, curated &amp; ranked</span></div>
+          <div class="cta-perk"><i class="fa-solid fa-check-circle"></i><span>Saudi Arabia salary benchmarks &amp; hiring companies list</span></div>
+          <div class="cta-perk"><i class="fa-solid fa-check-circle"></i><span>Portfolio project ideas with step-by-step guidance</span></div>
+          <div class="cta-perk"><i class="fa-solid fa-check-circle"></i><span>Lifetime access &amp; free future updates</span></div>
+        </div>
+
+        <div class="cta-price-row">
+          <span class="price-currency">SAR</span>
+          <span class="price-main">29</span>
+          <span class="price-old">SAR 79</span>
+          <span class="price-saving">63% OFF</span>
+        </div>
+
+        <button class="btn btn-cta" onclick="handleBuyNow()">
+          <i class="fa-solid fa-bolt"></i>
+          Get My Roadmap Now — 29 SAR
+        </button>
+
+        <p class="cta-guarantee"><i class="fa-solid fa-shield-halved"></i>7-day money-back guarantee · Instant Notion access</p>
+      </div>
+
+      <!-- Retake -->
+      <div class="retake-row">
+        <p>Not satisfied with your results?</p>
+        <button class="btn btn-secondary" onclick="retakeQuiz()">
+          <i class="fa-solid fa-rotate-left"></i> Retake the Quiz
+        </button>
+      </div>
+    </section>
+
+  </div><!-- /#app -->
+
+  <script>
+  /* ════════════════════════════════════════════════════
+     CONFIGURATION — Easy to extend
+  ════════════════════════════════════════════════════ */
+
+  /**
+   * CAREER PATHS
+   * Add new paths here. Each path needs:
+   *   id, name, emoji, color, description, traits, tagline (for CTA)
+   */
+  const PATHS = {
+    cybersecurity: {
+      id: 'cybersecurity',
+      name: 'Cybersecurity',
+      emoji: '🔐',
+      color: '#00e5ff',
+      bgColor: 'rgba(0,229,255,0.12)',
+      description: 'You think like a defender and an attacker simultaneously. Your natural skepticism, attention to detail, and love for puzzles make you a perfect fit for protecting digital systems. The cat-and-mouse world of cyber threats will keep you engaged for your entire career.',
+      traits: ['Problem Solver', 'Detail-Oriented', 'Analytical', 'Strategic Thinker'],
+      tagline: 'Your Complete Cybersecurity Toolkit',
+    },
+    data_science: {
+      id: 'data_science',
+      name: 'Data Science',
+      emoji: '📊',
+      color: '#a78bfa',
+      bgColor: 'rgba(167,139,250,0.12)',
+      description: 'You see patterns where others see noise. Your love for numbers, storytelling with data, and uncovering hidden insights makes Data Science your natural habitat. Saudi Arabia\'s Vision 2030 is creating massive demand for professionals like you.',
+      traits: ['Curious', 'Statistical Thinker', 'Visual', 'Research-Minded'],
+      tagline: 'Your Complete Data Science Toolkit',
+    },
+    ui_ux: {
+      id: 'ui_ux',
+      name: 'UI/UX Design',
+      emoji: '🎨',
+      color: '#fb7185',
+      bgColor: 'rgba(251,113,133,0.12)',
+      description: 'Empathy is your superpower. You instinctively think about the person on the other side of the screen. Your blend of creative thinking and user-centered problem-solving is exactly what companies need to build products people love.',
+      traits: ['Empathetic', 'Creative', 'Systems Thinker', 'User Advocate'],
+      tagline: 'Your Complete UI/UX Design Toolkit',
+    },
+    software_engineering: {
+      id: 'software_engineering',
+      name: 'Software Engineering',
+      emoji: '💻',
+      color: '#34d399',
+      bgColor: 'rgba(52,211,153,0.12)',
+      description: 'Building things from scratch is in your DNA. You love turning ideas into working software, debugging complex systems, and the satisfaction of shipping code that thousands of people use. Software Engineering offers you the broadest career opportunities in tech.',
+      traits: ['Builder', 'Logical', 'Persistent', 'Systems-Oriented'],
+      tagline: 'Your Complete Software Engineering Toolkit',
+    },
+    devops: {
+      id: 'devops',
+      name: 'DevOps Engineer',
+      emoji: '⚙️',
+      color: '#f59e0b',
+      bgColor: 'rgba(245,158,11,0.12)',
+      description: 'You\'re obsessed with automation, reliability, and speed. You see infrastructure as code and love bridging the gap between development and operations. Your work ensures that systems run smoothly, deploy quickly, and scale effortlessly.',
+      traits: ['Automation Expert', 'Systems Thinker', 'Problem Solver', 'Detail-Oriented'],
+      tagline: 'Your Complete DevOps Engineering Toolkit',
+    },
+    it_specialist: {
+      id: 'it_specialist',
+      name: 'IT Specialist',
+      emoji: '🖥️',
+      color: '#06b6d4',
+      bgColor: 'rgba(6,182,212,0.12)',
+      description: 'You\'re the go-to person when systems break or need maintenance. You love troubleshooting, managing networks and infrastructure, and keeping everything running smoothly. IT Specialists are the backbone of every organization.',
+      traits: ['Problem Solver', 'Resourceful', 'Communicative', 'Reliable'],
+      tagline: 'Your Complete IT Specialist Toolkit',
+    },
+    cloud_engineer: {
+      id: 'cloud_engineer',
+      name: 'Cloud Engineer',
+      emoji: '☁️',
+      color: '#8b5cf6',
+      bgColor: 'rgba(139,92,246,0.12)',
+      description: 'You love designing and building scalable cloud solutions. Your expertise in AWS, Azure, or GCP makes you invaluable for companies moving to the cloud. You think globally about infrastructure, availability, and disaster recovery.',
+      traits: ['Scalability-Focused', 'Architecture-Minded', 'Strategic', 'Future-Focused'],
+      tagline: 'Your Complete Cloud Engineering Toolkit',
+    },
+    mobile_developer: {
+      id: 'mobile_developer',
+      name: 'Mobile Developer',
+      emoji: '📱',
+      color: '#ec4899',
+      bgColor: 'rgba(236,72,153,0.12)',
+      description: 'You create apps that millions use on their phones. Whether iOS, Android, or cross-platform, you love the immediacy of mobile development and the direct feedback from users. Mobile is the future, and you\'re building it.',
+      traits: ['User-Focused', 'Detail-Oriented', 'Creative', 'Performance-Conscious'],
+      tagline: 'Your Complete Mobile Developer Toolkit',
+    },
+    backend_developer: {
+      id: 'backend_developer',
+      name: 'Backend Developer',
+      emoji: '🔧',
+      color: '#10b981',
+      bgColor: 'rgba(16,185,129,0.12)',
+      description: 'You\'re the architect of the invisible systems that power applications. You love designing databases, APIs, and server logic. Backend developers focus on performance, security, and scalability behind the scenes.',
+      traits: ['Systems-Oriented', 'Logical', 'Detail-Focused', 'Performance-Driven'],
+      tagline: 'Your Complete Backend Developer Toolkit',
+    },
+    frontend_developer: {
+      id: 'frontend_developer',
+      name: 'Frontend Developer',
+      emoji: '✨',
+      color: '#f97316',
+      bgColor: 'rgba(249,115,22,0.12)',
+      description: 'You bring designs to life with code. You love creating interactive, performant, and beautiful user experiences. Frontend developers are where design meets engineering, creating the interfaces users interact with daily.',
+      traits: ['Creative', 'Visual', 'User-Centric', 'Detail-Oriented'],
+      tagline: 'Your Complete Frontend Developer Toolkit',
+    },
+    qa_engineer: {
+      id: 'qa_engineer',
+      name: 'QA Engineer',
+      emoji: '✅',
+      color: '#14b8a6',
+      bgColor: 'rgba(20,184,166,0.12)',
+      description: 'You\'re obsessed with quality and breaking things intentionally. Your attention to detail and systematic approach to testing ensures that nothing ships until it\'s perfect. QA Engineers prevent bugs from reaching users.',
+      traits: ['Detail-Oriented', 'Methodical', 'Quality-Focused', 'Creative Problem Solver'],
+      tagline: 'Your Complete QA Engineering Toolkit',
+    },
+    tech_writer: {
+      id: 'tech_writer',
+      name: 'Technical Writer',
+      emoji: '📝',
+      color: '#06b6d4',
+      bgColor: 'rgba(6,182,212,0.12)',
+      description: 'You translate complex technical concepts into clear, understandable content. You\'re part developer, part writer, part teacher. Technical writers make technology accessible to everyone.',
+      traits: ['Clear Communicator', 'Organized', 'Empathetic', 'Detail-Oriented'],
+      tagline: 'Your Complete Technical Writer Toolkit',
+    },
+  };
+
+  /**
+   * QUESTIONS
+   * Each question has:
+   *   text      — the question displayed
+   *   tag       — category label shown above (optional)
+   *   weights   — object mapping path IDs to score added per Likert value
+   *               Likert: -2 (strongly disagree) → +2 (strongly agree)
+   *               weights.pathId * likertValue = contribution to path score
+   *
+   * ADD MORE QUESTIONS: just push to this array.
+   * The scoring engine handles any number automatically.
+   */
+  const QUESTIONS = [
+    {
+      text: 'I enjoy finding vulnerabilities and figuring out how systems can be broken or exploited.',
+      tag: '🧩 Problem Solving',
+      weights: { cybersecurity: 2, data_science: 0.5, ui_ux: -0.5, software_engineering: 1, devops: 0, it_specialist: 1, cloud_engineer: 0.5, mobile_developer: 0, backend_developer: 0.5, frontend_developer: 0, qa_engineer: 1, tech_writer: -0.5 },
+    },
+    {
+      text: 'I find it more satisfying to visualize data and tell a story with numbers than to write code.',
+      tag: '📈 Data Orientation',
+      weights: { cybersecurity: -0.5, data_science: 2, ui_ux: 1, software_engineering: 0, devops: -1, it_specialist: 0, cloud_engineer: 1, mobile_developer: 0, backend_developer: 0.5, frontend_developer: -0.5, qa_engineer: 0.5, tech_writer: 0 },
+    },
+    {
+      text: 'When I use an app, I immediately notice bad design, confusing flows, or poor usability.',
+      tag: '🖌️ Design Awareness',
+      weights: { cybersecurity: 0, data_science: 0.5, ui_ux: 2, software_engineering: 0.5, devops: 0, it_specialist: 0, cloud_engineer: 0, mobile_developer: 1.5, backend_developer: 0, frontend_developer: 2, qa_engineer: 1.5, tech_writer: 0.5 },
+    },
+    {
+      text: 'I get deep satisfaction from building a working feature or product from scratch with code.',
+      tag: '🛠️ Building Drive',
+      weights: { cybersecurity: 0.5, data_science: 1, ui_ux: -0.5, software_engineering: 2, devops: 0.5, it_specialist: 0, cloud_engineer: 1, mobile_developer: 2, backend_developer: 2, frontend_developer: 2, qa_engineer: 0, tech_writer: -1 },
+    },
+    {
+      text: 'I am naturally suspicious and always question whether a system or process is truly secure.',
+      tag: '🔒 Security Mindset',
+      weights: { cybersecurity: 2, data_science: 0.5, ui_ux: 0, software_engineering: 0.5, devops: 1.5, it_specialist: 1, cloud_engineer: 1.5, mobile_developer: 0.5, backend_developer: 1, frontend_developer: 0.5, qa_engineer: 1.5, tech_writer: 0 },
+    },
+    {
+      text: 'I prefer understanding why users behave a certain way over optimizing the technical performance of a system.',
+      tag: '👤 User Empathy',
+      weights: { cybersecurity: -0.5, data_science: 1, ui_ux: 2, software_engineering: -0.5, devops: -1, it_specialist: 0.5, cloud_engineer: -0.5, mobile_developer: 1.5, backend_developer: -0.5, frontend_developer: 1.5, qa_engineer: 1, tech_writer: 2 },
+    },
+    {
+      text: 'I enjoy learning statistics, probability, and mathematical modeling.',
+      tag: '🧮 Math & Statistics',
+      weights: { cybersecurity: 1, data_science: 2, ui_ux: -1, software_engineering: 0.5, devops: 0, it_specialist: 0, cloud_engineer: 0.5, mobile_developer: 0, backend_developer: 0.5, frontend_developer: 0, qa_engineer: 0, tech_writer: 0 },
+    },
+    {
+      text: 'I would rather spend hours debugging a complex algorithm than redesigning a user interface.',
+      tag: '💡 Technical Depth',
+      weights: { cybersecurity: 1, data_science: 1, ui_ux: -1.5, software_engineering: 2, devops: 0.5, it_specialist: 0.5, cloud_engineer: 0, mobile_developer: 1, backend_developer: 2, frontend_developer: -1, qa_engineer: 0.5, tech_writer: -1.5 },
+    },
+    {
+      text: 'I think in systems: how components connect, interact, and can fail.',
+      tag: '🔗 Systems Thinking',
+      weights: { cybersecurity: 2, data_science: 1, ui_ux: 0.5, software_engineering: 2, devops: 2, it_specialist: 2, cloud_engineer: 2, mobile_developer: 0.5, backend_developer: 2, frontend_developer: 0.5, qa_engineer: 1, tech_writer: 0.5 },
+    },
+    {
+      text: 'I genuinely enjoy sketching layouts, colors, and how things should look and feel for the user.',
+      tag: '✏️ Visual Creativity',
+      weights: { cybersecurity: -1, data_science: 0, ui_ux: 2, software_engineering: 0, devops: -1, it_specialist: -0.5, cloud_engineer: -1, mobile_developer: 1, backend_developer: -1, frontend_developer: 2, qa_engineer: -1, tech_writer: 0 },
+    },
+    {
+      text: 'I love automating repetitive tasks and writing scripts to solve problems faster.',
+      tag: '🤖 Automation',
+      weights: { cybersecurity: 1, data_science: 1, ui_ux: -1, software_engineering: 1.5, devops: 2, it_specialist: 1.5, cloud_engineer: 1.5, mobile_developer: 0, backend_developer: 1.5, frontend_developer: 0.5, qa_engineer: 2, tech_writer: -0.5 },
+    },
+    {
+      text: 'I prefer working with infrastructure, servers, and deployment pipelines over writing application code.',
+      tag: '⚙️ Infrastructure',
+      weights: { cybersecurity: 0.5, data_science: 0, ui_ux: -1.5, software_engineering: 0, devops: 2, it_specialist: 2, cloud_engineer: 2, mobile_developer: -1, backend_developer: 0, frontend_developer: -1.5, qa_engineer: 0, tech_writer: -1 },
+    },
+    {
+      text: 'I love solving user-facing problems and seeing immediate feedback from my work.',
+      tag: '👁️ User Impact',
+      weights: { cybersecurity: 0, data_science: 0.5, ui_ux: 2, software_engineering: 1, devops: -1, it_specialist: 1, cloud_engineer: 0, mobile_developer: 2, backend_developer: -0.5, frontend_developer: 2, qa_engineer: 1, tech_writer: 1.5 },
+    },
+    {
+      text: 'I\'m fascinated by databases, APIs, and how data flows through complex systems.',
+      tag: '📡 Backend Focus',
+      weights: { cybersecurity: 1, data_science: 1.5, ui_ux: -1, software_engineering: 1.5, devops: 0.5, it_specialist: 0, cloud_engineer: 1, mobile_developer: 0.5, backend_developer: 2, frontend_developer: 0, qa_engineer: 0.5, tech_writer: 0 },
+    },
+    {
+      text: 'I enjoy writing clear, accessible documentation and explaining technical concepts to non-technical people.',
+      tag: '📖 Communication',
+      weights: { cybersecurity: 0.5, data_science: 1, ui_ux: 1, software_engineering: 0.5, devops: 0.5, it_specialist: 1, cloud_engineer: 0.5, mobile_developer: 0, backend_developer: 0, frontend_developer: 0.5, qa_engineer: 0.5, tech_writer: 2 },
+    },
+    {
+      text: 'I prefer working on one focused specialization deeply rather than being a generalist.',
+      tag: '🎯 Focus',
+      weights: { cybersecurity: 1.5, data_science: 1.5, ui_ux: 1.5, software_engineering: 0, devops: 1, it_specialist: 1, cloud_engineer: 1.5, mobile_developer: 1.5, backend_developer: 1.5, frontend_developer: 1.5, qa_engineer: 1, tech_writer: 1 },
+    },
+    {
+      text: 'I love testing, verifying quality, and ensuring nothing breaks before users experience it.',
+      tag: '🧪 Quality Assurance',
+      weights: { cybersecurity: 1, data_science: 0.5, ui_ux: 0.5, software_engineering: 0.5, devops: 1.5, it_specialist: 1, cloud_engineer: 0.5, mobile_developer: 0.5, backend_developer: 0.5, frontend_developer: 0.5, qa_engineer: 2, tech_writer: 0.5 },
+    },
+    {
+      text: 'I get excited about new technologies and frameworks and love learning constantly.',
+      tag: '📚 Learning',
+      weights: { cybersecurity: 1, data_science: 1.5, ui_ux: 1, software_engineering: 1.5, devops: 1.5, it_specialist: 0.5, cloud_engineer: 2, mobile_developer: 1.5, backend_developer: 1, frontend_developer: 1.5, qa_engineer: 0.5, tech_writer: 1 },
+    },
+    {
+      text: 'I prefer fixing and maintaining existing systems over building new ones from scratch.',
+      tag: '🔧 Maintenance',
+      weights: { cybersecurity: 1, data_science: 0, ui_ux: 0, software_engineering: 0, devops: 1.5, it_specialist: 2, cloud_engineer: 0.5, mobile_developer: -0.5, backend_developer: 0.5, frontend_developer: -0.5, qa_engineer: 1, tech_writer: 0 },
+    },
+    {
+      text: 'I love working with mobile platforms and creating experiences for phones and tablets.',
+      tag: '📱 Mobile',
+      weights: { cybersecurity: 0, data_science: 0, ui_ux: 1, software_engineering: 1, devops: 0, it_specialist: 0, cloud_engineer: 0, mobile_developer: 2, backend_developer: 0.5, frontend_developer: 1.5, qa_engineer: 0.5, tech_writer: 0 },
+    },
+    {
+      text: 'I\'m fascinated by cloud platforms (AWS, Azure, GCP) and how to scale applications globally.',
+      tag: '☁️ Cloud',
+      weights: { cybersecurity: 1, data_science: 0.5, ui_ux: 0, software_engineering: 1, devops: 1.5, it_specialist: 0.5, cloud_engineer: 2, mobile_developer: 0, backend_developer: 1, frontend_developer: 0, qa_engineer: 0.5, tech_writer: 0 },
+    },
+    {
+      text: 'I enjoy helping other people and providing technical support when systems go wrong.',
+      tag: '🆘 Support',
+      weights: { cybersecurity: 0.5, data_science: 0, ui_ux: 0.5, software_engineering: 0, devops: 0.5, it_specialist: 2, cloud_engineer: 0, mobile_developer: 0, backend_developer: 0, frontend_developer: 0.5, qa_engineer: 0.5, tech_writer: 1.5 },
+    },
+    {
+      text: 'I prefer writing JavaScript/TypeScript and working with the DOM and frontend frameworks.',
+      tag: '🎭 Frontend',
+      weights: { cybersecurity: 0, data_science: 0, ui_ux: 1, software_engineering: 1, devops: -1, it_specialist: 0, cloud_engineer: 0, mobile_developer: 0.5, backend_developer: -1, frontend_developer: 2, qa_engineer: 0, tech_writer: 0 },
+    },
+    {
+      text: 'I think about scalability, performance, and how systems handle millions of requests.',
+      tag: '💪 Scale',
+      weights: { cybersecurity: 0.5, data_science: 1, ui_ux: -1, software_engineering: 1.5, devops: 2, it_specialist: 0.5, cloud_engineer: 2, mobile_developer: 0.5, backend_developer: 2, frontend_developer: 0, qa_engineer: 0.5, tech_writer: 0 },
+    },
+    {
+      text: 'I love the challenge of finding and reporting bugs before they reach production.',
+      tag: '🐛 Bug Hunting',
+      weights: { cybersecurity: 1.5, data_science: 0, ui_ux: 0.5, software_engineering: 0.5, devops: 0.5, it_specialist: 1, cloud_engineer: 0.5, mobile_developer: 0.5, backend_developer: 0.5, frontend_developer: 0.5, qa_engineer: 2, tech_writer: -0.5 },
+    },
+    {
+      text: 'I prefer working with a team and collaborating with other developers constantly.',
+      tag: '👥 Collaboration',
+      weights: { cybersecurity: 0.5, data_science: 0.5, ui_ux: 1.5, software_engineering: 1, devops: 1, it_specialist: 1.5, cloud_engineer: 1, mobile_developer: 1, backend_developer: 1, frontend_developer: 1, qa_engineer: 1.5, tech_writer: 1.5 },
+    },
+  ];
+
+  /* ════════════════════════════════════════════════════
+     SCORING ENGINE
+  ════════════════════════════════════════════════════ */
+
+  /**
+   * calculateScores(answers)
+   * answers: array of Likert values (-2..+2), one per question
+   * Returns: { pathId: rawScore } for all paths
+   */
+  function calculateScores(answers) {
+    const scores = {};
+    Object.keys(PATHS).forEach(k => scores[k] = 0);
+
+    answers.forEach((val, i) => {
+      const q = QUESTIONS[i];
+      if (q && val !== null) {
+        Object.entries(q.weights).forEach(([pathId, w]) => {
+          if (scores[pathId] !== undefined) scores[pathId] += w * val;
+        });
+      }
+    });
+    return scores;
+  }
+
+  /**
+   * rankPaths(scores)
+   * Returns paths sorted best → worst with normalized % score
+   */
+  function rankPaths(scores) {
+    const entries = Object.entries(scores).map(([id, raw]) => ({ id, raw }));
+    entries.sort((a, b) => b.raw - a.raw);
+
+    // Normalize to 0–100%: shift all to positive, then scale
+    const minRaw = Math.min(...entries.map(e => e.raw));
+    const maxRaw = Math.max(...entries.map(e => e.raw));
+    const range  = maxRaw - minRaw || 1;
+
+    return entries.map(e => ({
+      ...PATHS[e.id],
+      raw: e.raw,
+      percent: Math.round(((e.raw - minRaw) / range) * 55 + 40), // 40–95 range feels realistic
+    }));
+  }
+
+  /* ════════════════════════════════════════════════════
+     APP STATE
+  ════════════════════════════════════════════════════ */
+  let currentQ    = 0;
+  let answers     = new Array(QUESTIONS.length).fill(null);
+  let selectedVal = null;   // currently selected Likert in this question
+  let isAnimating = false;
+
+  /* ════════════════════════════════════════════════════
+     SCREEN MANAGEMENT
+  ════════════════════════════════════════════════════ */
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active');
+    });
+    const target = document.getElementById('screen-' + id);
+    // force reflow for animation replay
+    void target.offsetWidth;
+    target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ════════════════════════════════════════════════════
+     LANDING → QUIZ
+  ════════════════════════════════════════════════════ */
+  function startQuiz() {
+    currentQ = 0;
+    answers  = new Array(QUESTIONS.length).fill(null);
+    showScreen('quiz');
+    document.getElementById('q-total').textContent = QUESTIONS.length;
+    renderQuestion(currentQ, false);
+  }
+
+  /* ════════════════════════════════════════════════════
+     QUIZ RENDERING
+  ════════════════════════════════════════════════════ */
+  const LIKERT_LABELS = ['−2', '−1', '0', '+1', '+2'];
+  const LIKERT_VALUES = [-2, -1, 0, 1, 2];
+
+  function renderQuestion(index, animate) {
+    if (animate) {
+      const card = document.getElementById('question-card');
+      card.classList.add('question-slide-in');
+      card.addEventListener('animationend', () => card.classList.remove('question-slide-in'), { once: true });
+    }
+
+    const q = QUESTIONS[index];
+    document.getElementById('q-current').textContent = index + 1;
+    document.getElementById('q-tag').textContent     = q.tag || 'Question';
+    document.getElementById('q-text').textContent    = q.text;
+
+    // Progress
+    const pct = Math.round(((index) / QUESTIONS.length) * 100);
+    const fill = document.getElementById('progress-fill');
+    fill.style.width = pct + '%';
+    fill.parentElement.setAttribute('aria-valuenow', pct);
+
+    // Render Likert buttons
+    const container = document.getElementById('likert-options');
+    container.innerHTML = '';
+    selectedVal = answers[index];
+
+    LIKERT_VALUES.forEach((val, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'likert-btn' + (selectedVal === val ? ' selected' : '');
+      btn.textContent = LIKERT_LABELS[i];
+      btn.setAttribute('aria-label', LIKERT_LABELS[i]);
+      btn.setAttribute('data-val', val);
+      btn.addEventListener('click', () => selectLikert(val, btn));
+      container.appendChild(btn);
+    });
+
+    // Nav button state
+    document.getElementById('btn-prev').style.display = index === 0 ? 'none' : '';
+    document.getElementById('btn-next').disabled      = selectedVal === null;
+    document.getElementById('btn-next').innerHTML     =
+      index === QUESTIONS.length - 1
+        ? 'See My Results <i class="fa-solid fa-sparkles"></i>'
+        : 'Next <i class="fa-solid fa-arrow-right"></i>';
+  }
+
+  function selectLikert(val, clickedBtn) {
+    selectedVal  = val;
+    answers[currentQ] = val;
+
+    document.querySelectorAll('.likert-btn').forEach(b => b.classList.remove('selected'));
+    clickedBtn.classList.add('selected');
+
+    document.getElementById('btn-next').disabled = false;
+
+    // pulse animation
+    clickedBtn.animate([
+      { transform: 'scale(1.08)' },
+      { transform: 'scale(1.18)' },
+      { transform: 'scale(1.08)' },
+    ], { duration: 200, easing: 'ease-out' });
+  }
+
+  function nextQuestion() {
+    if (selectedVal === null || isAnimating) return;
+    answers[currentQ] = selectedVal;
+
+    if (currentQ < QUESTIONS.length - 1) {
+      // Slide out → next
+      const card = document.getElementById('question-card');
+      isAnimating = true;
+      card.classList.add('question-slide-out');
+      card.addEventListener('animationend', () => {
+        card.classList.remove('question-slide-out');
+        currentQ++;
+        renderQuestion(currentQ, true);
+        isAnimating = false;
+      }, { once: true });
+    } else {
+      // All done → processing
+      runProcessing();
+    }
+  }
+
+  function prevQuestion() {
+    if (currentQ === 0 || isAnimating) return;
+    const card = document.getElementById('question-card');
+    isAnimating = true;
+    card.style.animation = 'none';
+    card.classList.add('question-slide-out');
+    card.addEventListener('animationend', () => {
+      card.classList.remove('question-slide-out');
+      card.style.animation = '';
+      currentQ--;
+      renderQuestion(currentQ, false);
+      // slide in from left
+      card.style.animation = 'slideIn 0.35s cubic-bezier(0,0,0.2,1) both';
+      card.addEventListener('animationend', () => { card.style.animation = ''; isAnimating = false; }, { once: true });
+    }, { once: true });
+  }
+
+  /* ════════════════════════════════════════════════════
+     PROCESSING SCREEN
+  ════════════════════════════════════════════════════ */
+  function runProcessing() {
+    showScreen('processing');
+
+    // Animate steps appearing
+    const steps = ['step-1', 'step-2', 'step-3'];
+    steps.forEach((id, i) => {
+      setTimeout(() => {
+        document.getElementById(id).classList.add('visible');
+      }, 500 + i * 600);
+    });
+
+    // Go to results after 2.8s
+    setTimeout(() => {
+      buildResults();
+      showScreen('results');
+      triggerConfetti();
+    }, 2800);
+  }
+
+  /* ════════════════════════════════════════════════════
+     RESULTS BUILD
+  ════════════════════════════════════════════════════ */
+  function buildResults() {
+    const scores  = calculateScores(answers);
+    const ranked  = rankPaths(scores);
+    const top     = ranked[0];
+    const runners = ranked.slice(1, 3);
+
+    // — Primary match —
+    document.getElementById('result-path-name').textContent = top.name;
+    document.getElementById('result-score').textContent     = top.percent + '%';
+    document.getElementById('result-emoji').textContent     = top.emoji;
+    document.getElementById('result-description').textContent = top.description;
+
+    const ring = document.getElementById('result-icon-ring');
+    ring.style.setProperty('--path-color', top.color);
+    const inner = document.getElementById('result-icon-inner');
+    inner.style.background = top.bgColor;
+
+    // Gradient on name
+    const namEl = document.getElementById('result-path-name');
+    namEl.style.background = `linear-gradient(90deg, ${top.color}, #ffffff)`;
+    namEl.style.webkitBackgroundClip = 'text';
+    namEl.style.webkitTextFillColor  = 'transparent';
+    namEl.style.backgroundClip = 'text';
+
+    // Traits
+    const traitsEl = document.getElementById('result-traits');
+    traitsEl.innerHTML = top.traits.map(t =>
+      `<span class="trait-tag" style="border-color:${top.color}33;color:${top.color}">${t}</span>`
+    ).join('');
+
+    // — Runners-up —
+    const grid = document.getElementById('runners-grid');
+    grid.innerHTML = '';
+    runners.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'runner-card';
+      card.innerHTML = `
+        <div class="runner-icon" style="background:${p.bgColor}">
+          <span style="font-size:20px">${p.emoji}</span>
+        </div>
+        <div class="runner-info">
+          <div class="runner-name">${p.name}</div>
+          <div class="runner-score-text">#${i + 2} match · ${p.percent}%</div>
+        </div>
+        <div class="runner-bar-track">
+          <div class="runner-bar-fill" style="width:0%;background:${p.color}" data-pct="${p.percent}"></div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    // Animate runner bars after mount
+    setTimeout(() => {
+      document.querySelectorAll('.runner-bar-fill').forEach(el => {
+        el.style.width = el.dataset.pct + '%';
+      });
+    }, 400);
+
+    // — CTA —
+    document.getElementById('cta-title').textContent = top.tagline;
+
+    // Update progress bar to 100%
+    const fill = document.getElementById('progress-fill');
+    fill.style.width = '100%';
+  }
+
+  /* ════════════════════════════════════════════════════
+     BUY NOW (hook for your payment integration)
+  ════════════════════════════════════════════════════ */
+  function handleBuyNow() {
+    // ─── TODO: Replace this with your actual payment URL ───
+    // e.g., window.location.href = 'https://your-payment-link.com';
+    alert('🚀 Payment integration coming soon!\n\nReplace handleBuyNow() with your actual payment link (Moyasar, PayTabs, Gumroad, etc.)');
+  }
+
+  /* ════════════════════════════════════════════════════
+     RETAKE
+  ════════════════════════════════════════════════════ */
+  function retakeQuiz() {
+    // Reset processing steps
+    ['step-1','step-2','step-3'].forEach(id => {
+      document.getElementById(id).classList.remove('visible');
+    });
+    showScreen('landing');
+  }
+
+  /* ════════════════════════════════════════════════════
+     CONFETTI
+  ════════════════════════════════════════════════════ */
+  function triggerConfetti() {
+    const canvas  = document.getElementById('confetti-canvas');
+    const ctx     = canvas.getContext('2d');
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#6c63ff','#a78bfa','#38bdf8','#fb7185','#34d399','#fbbf24'];
+    const pieces = Array.from({ length: 120 }, () => ({
+      x:    Math.random() * canvas.width,
+      y:    Math.random() * -canvas.height,
+      w:    Math.random() * 10 + 5,
+      h:    Math.random() * 5 + 3,
+      r:    Math.random() * Math.PI * 2,
+      dr:   (Math.random() - 0.5) * 0.2,
+      dx:   (Math.random() - 0.5) * 2,
+      dy:   Math.random() * 3 + 2,
+      col:  colors[Math.floor(Math.random() * colors.length)],
+      life: 1,
+    }));
+
+    let frame;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      pieces.forEach(p => {
+        p.x  += p.dx;
+        p.y  += p.dy;
+        p.r  += p.dr;
+        p.dy *= 1.005;
+        if (p.y > canvas.height * 0.85) p.life -= 0.03;
+        if (p.life > 0 && p.y < canvas.height + 20) {
+          alive = true;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.r);
+          ctx.globalAlpha = Math.max(p.life, 0);
+          ctx.fillStyle   = p.col;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+      });
+      if (alive) frame = requestAnimationFrame(draw);
+      else { ctx.clearRect(0, 0, canvas.width, canvas.height); cancelAnimationFrame(frame); }
+    }
+    draw();
+  }
+
+  /* ════════════════════════════════════════════════════
+     KEYBOARD SUPPORT
+  ════════════════════════════════════════════════════ */
+  document.addEventListener('keydown', (e) => {
+    const quizActive = document.getElementById('screen-quiz').classList.contains('active');
+    if (!quizActive) return;
+
+    const keyMap = { '1': -2, '2': -1, '3': 0, '4': 1, '5': 2 };
+    if (keyMap[e.key] !== undefined) {
+      const btns = document.querySelectorAll('.likert-btn');
+      const idx  = LIKERT_VALUES.indexOf(keyMap[e.key]);
+      if (btns[idx]) selectLikert(keyMap[e.key], btns[idx]);
+    }
+    if (e.key === 'Enter' && selectedVal !== null) nextQuestion();
+  });
+  </script>
+</body>
+</html>
